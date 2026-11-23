@@ -1,7 +1,7 @@
 {
 	"name": "autonomous-output-skills",
 	"owner": {
-		"name": "Eli King"
+		"name": "Autonomous Output Skills"
 	},
 	"metadata": {
 		"description": "Plugins that go with the autonomous skills. The skills install as your own copy, not as plugins."

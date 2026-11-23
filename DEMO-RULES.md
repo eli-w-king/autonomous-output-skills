@@ -86,7 +86,8 @@ request always wins over a default here; record the override in the demo's brief
 18. **Let it breathe.** A calm 2 to 3 second lead-in and lead-out, holds long enough to read every key
     moment, and prompts typed at a human pace.
 19. **One continuous take.** Fast-forward only idle waiting, in place, with speed ramps instead of
-    cuts. Never splice different sessions or takes into something that looks continuous.
+    cuts. Never splice different sessions or takes into something that looks continuous. Keep the
+    picture and sound smooth, without choppy pacing or audible cuts.
 
 ## Voiceovers
 

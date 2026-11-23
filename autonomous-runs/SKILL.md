@@ -119,7 +119,8 @@ mechanics (invisible windows, input guards, ownership receipts) and the other go
     for a live demo).
 12. **Build for every machine.** Scripts, schedules, review pages and setup you make for the user's
     own workflow work on every machine they use, including dev boxes added later, so nothing depends
-    on one machine's paths or state.
+    on one machine's paths or state. Before acting or reporting status, check which machine this
+    session is running on instead of assuming it is the laptop or another dev box.
 
 ## Status file format
 
