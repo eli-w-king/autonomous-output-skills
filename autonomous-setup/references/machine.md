@@ -48,15 +48,16 @@ Install one tool at a time, then run the check again; a tool counts as installed
 - Keep a Node that's already 18 or newer. If they use nvm, fnm or Volta, install through it (`nvm install --lts`)
   and don't change their default without asking. Homebrew's `node` is the current LTS (26); the practice repo is
   tested on 22, 24 and 26.
-- **Public npm is blocked on Microsoft-managed devices.** `registry.npmjs.org` and `registry.yarnpkg.com` fail in
-  under a second (`read ENOTCONN`). Microsoft's package feed works without a sign-in:
-  `https://packagefeedproxy.microsoft.io/npm/`. Managed Macs may already have it as npm's registry (the check shows
-  `registry` and whether each one is reachable). The practice repo routes its own installs through the feed (its
-  `.npmrc` and `yarn.lock`), so nothing there needs a setting.
+- **Managed devices may block public npm.** `registry.npmjs.org` and `registry.yarnpkg.com` can fail with
+  `read ENOTCONN`. Keep a working registry from `npm config get registry`; the check probes it through Node.
+  If it is blocked, get the approved registry URL from private setup notes or IT, not from shared examples.
 - **Yarn 1 comes from npm:** `npm install -g yarn` (1.22.22). A global install ignores the practice repo's `.npmrc`, so
-  point npm at the feed first when the check's `npm.uses_feed` is false (ask, it's their setting):
-  `npm config set registry https://packagefeedproxy.microsoft.io/npm/`. Managed Macs already have it. npm 11 warns
-  about Yarn's install script; Yarn still works.
+  when the registry needs changing, ask first: `npm config set registry "<approved-registry-url>"`.
+  This changes npm's registry for all their projects. npm 11 warns about Yarn's install script; Yarn still works.
+- **Private registry values stay local.** Set npm's standard `NPM_CONFIG_REGISTRY` environment variable in the
+  current shell before running `devbox.py` to include an approved feed in its customization commands. Otherwise
+  the generated setup leaves the box's npm registry alone. Do not commit generated commands or image definitions
+  containing a private URL. The shared `workshop.json` leaves `npm_feed` empty.
 - **Reachability means what Node sees.** The check probes the registries through Node, like npm does. curl can
   disagree (on one Windows box, schannel curl failed where Node got through), and so can python.org's Python.
 - **No global Yarn needed** inside the practice repo: `npx yarn@1.22.22 install` works there (the repo's `.npmrc`

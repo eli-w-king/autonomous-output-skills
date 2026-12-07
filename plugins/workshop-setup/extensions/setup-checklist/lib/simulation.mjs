@@ -19,7 +19,7 @@ const SIGN_IN_CODE = '7F3A-21C9';
 const META_FIELDS = ['title', 'subtitle', 'presenter', 'checkInChat'];
 const FULL_CHECK_MS = 2400;
 const QUICK_CHECK_MS = 700;
-const FEED = 'https://packagefeedproxy.microsoft.io/npm/';
+const FEED = 'https://packages.example.com/npm/';
 const SKILLS = ['autonomous-computer-use', 'autonomous-demos', 'autonomous-prototypes', 'autonomous-research', 'autonomous-runs',
 	'autonomous-setup', 'autonomous-variations', 'my-taste', 'my-voice'];
 const SETTINGS = ['sessions.chat.experimental.workspaceOptOut', 'chat.agentHost.computerUse.enabled', 'chat.remoteSessions.tools.enabled',
@@ -303,13 +303,13 @@ export async function firstTimeSetup(s) {
 	await s.on('node');
 	await s.report('node', 'working', 2200, `Installing Node.js ${via}`);
 	s.set('node', ok('Node 22.22.1'));
-	// Managed Macs already point npm at Microsoft's package feed; on Windows the agent asks, then sets it.
+	// The simulated Mac already uses an approved feed; Windows shows switching from the default registry.
 	s.set('npm', ok(mac ? `npm 11.21.1, registry ${FEED}; public npm is blocked here`
 		: 'npm 11.21.1, registry https://registry.npmjs.org/; public npm is blocked here; not on the package feed yet'));
 	await s.check();
 	if (!mac) {
 		await s.on('npm');
-		await s.report('npm', 'working', 1500, 'Pointing npm at Microsoft\'s package feed');
+		await s.report('npm', 'working', 1500, 'Pointing npm at the approved package feed');
 		s.set('npm', ok(`npm 11.21.1, registry ${FEED}; public npm is blocked here`));
 		await s.check();
 	}

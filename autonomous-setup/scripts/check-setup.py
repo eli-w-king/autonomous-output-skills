@@ -235,13 +235,18 @@ def check_npm(quick):
     if not npm:
         return item(False, 'npm is not installed (it comes with Node.js)', fix='install Node.js first')
     _, version = tool_version(npm, timeout=60)
-    registry = L.run([npm, 'config', 'get', 'registry'], timeout=60, cwd=L.HOME)[1].strip()
+    code, out, err = L.run([npm, 'config', 'get', 'registry'], timeout=60, cwd=L.HOME)
+    if code != 0 or not out.strip():
+        return item(False, 'npm registry could not be read: %s' % L.first_line(err or out or 'no registry returned'),
+                    fix='check npm config get registry before installing packages')
+    registry = out.strip()
+    feed = feed or registry
     on_feed = bool(feed) and registry.rstrip('/') == feed.rstrip('/')
     extra = {'version': version, 'registry': registry, 'uses_feed': on_feed, 'feed': feed}
     if not quick:
         # Through Node, like npm: curl (schannel on Windows) and some Pythons get a different answer.
         extra['public_npm_reachable'] = L.node_reachable('https://registry.npmjs.org/yarn')
-        extra['feed_reachable'] = L.node_reachable(feed + 'yarn') if feed else None
+        extra['feed_reachable'] = L.node_reachable(feed.rstrip('/') + '/yarn')
     blocked = extra.get('public_npm_reachable') is False
     detail = 'npm %s, registry %s' % (version, registry or 'default')
     if blocked:
@@ -251,15 +256,17 @@ def check_npm(quick):
             "; the package feed (%s) isn't reachable" % feed
     if not on_feed:
         detail += '; not on the package feed yet'
-    # npm is there either way; it fails only when no registry answers, since then nothing can be installed.
-    return item(not (blocked and extra.get('feed_reachable') is False), detail, blocked=blocked, **extra)
+    # A reachable public registry cannot rescue an unreachable active registry.
+    unavailable = extra.get('feed_reachable') is False and (on_feed or blocked)
+    return item(not unavailable, detail, blocked=blocked, **extra)
 
 
 def check_yarn(npm_item):
     yarn = L.which('yarn')
     feed = WS.get('npm_feed') or ''  # from the config: check_npm returns early when npm is missing
     npm = 'npm.cmd' if L.IS_WIN else 'npm'
-    first = '' if npm_item.get('uses_feed') else '%s config set registry %s (with their okay), then ' % (npm, feed)
+    first = '%s config set registry "%s" (with their okay), then ' % (npm, feed) \
+        if feed and not npm_item.get('uses_feed') else ''
     fix = ('%s%s install -g yarn (Yarn 1.22.22; npm may warn about install scripts, which is fine). A global install '
            'ignores the practice repo\'s .npmrc, so the registry matters. Not Corepack: it can\'t get Yarn through the '
            'feed.' % (first, npm))

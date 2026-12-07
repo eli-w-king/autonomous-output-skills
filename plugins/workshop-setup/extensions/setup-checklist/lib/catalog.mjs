@@ -23,7 +23,6 @@ export const GROUPS = [
 	{ id: 'more', label: 'More', blurb: '' },
 ];
 
-const FEED = 'https://packagefeedproxy.microsoft.io/npm/';
 const HOMEBREW_SCRIPT = '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"';
 const steps = (...lines) => lines.join('\n');
 
@@ -104,7 +103,7 @@ export const ITEMS = [
 		help: { all: { text: IN_CHAT } },
 	},
 	{
-		id: 'npm', group: 'basics', label: 'npm on Microsoft\'s feed',
+		id: 'npm', group: 'basics', label: 'npm registry',
 		help: { all: { text: IN_CHAT } },
 	},
 	{

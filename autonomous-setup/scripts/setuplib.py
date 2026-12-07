@@ -158,13 +158,14 @@ def rmtree(path, attempts=5):
 
 
 def node_reachable(url, timeout=6):
-    """True when the host answers HTTPS at all (any status) through Node's TLS, which is what npm uses; False when
+    """True when the host answers HTTP(S) at all (any status) through Node, which is what npm uses; False when
     the connection fails; None without Node. curl and Python can disagree with npm here (schannel on Windows, and
     python.org's Python on macOS without root certificates)."""
     node = which('node')
     if not node:
         return None
-    script = ("const u=process.argv[1];const r=require('https').request(u,{method:'HEAD',timeout:%d},"
+    script = ("const u=new URL(process.argv[1]);const h=require(u.protocol==='http:'?'http':'https');"
+              "const r=h.request(u,{method:'HEAD',timeout:%d},"
               "x=>{console.log(x.statusCode);process.exit(0)});r.on('timeout',()=>r.destroy(new Error('timeout')));"
               "r.on('error',()=>{console.log('000');process.exit(0)});r.end()" % (timeout * 1000))
     code, out, _ = run([node, '-e', script, url], timeout=timeout + 10)
@@ -301,6 +302,8 @@ def insiders_app_dirs():
 
 def load_workshop():
     data = read_json(REFS / 'workshop.json', {}) or {}
+    data['npm_feed'] = (os.environ.get('npm_config_registry') or os.environ.get('NPM_CONFIG_REGISTRY')
+                        or data.get('npm_feed') or '')
     practice = data.setdefault('practice', {})
     practice.setdefault('dir', '~/Code/excalidraw-workshop')
     data.setdefault('node_min', 18)

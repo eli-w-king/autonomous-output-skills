@@ -496,6 +496,24 @@ and `currentStatus` "Project Complete - Charged". `GET /api/projects/<id>/summar
 `paidParticipantCount`, which counts the participants paid through "Confirm & pay". No email arrived
 for payouts or for closes, so confirm them with these two reads (and Outset's `active`), not by email.
 
+### 28. User Interviews: who uses a project's places, and what manual review means (found 2026-11-29)
+
+Symptom: an unmoderated project shows more accepted people than places (for example 3 Submitted plus 1
+Approved on a 3-place project), which looks like an overbooking. It is not. User Interviews'
+[help article](https://help.usertesting.com/hc/en-us/articles/40654010856605-Why-isn-t-my-project-getting-applicants)
+says Started, Submitted and Completed participants count toward the requested number, and an Approved
+person who has not started cannot start a full study: they wait for a free place. So read places used as
+`researcherStarted + researcherSubmitted + max(completed, paid)` from `GET /api/projects/<id>/summary`, and list
+approved people apart; check `taskJoinedAt` before claiming anyone started. A budget can still count approved
+people (they may start if a place frees up), but do not build admission controllers on the overbooking
+theory. Manual review (`settings.requireApproval` true on `GET /api/projects/<id>`, a field an in-page
+allowlist can silently drop) does not close a project: it stays Launched (`latestStatusTypeId` 1 or 2) and
+keeps receiving applications; it only stops automatic acceptance. Never describe it as closed to new
+applicants; only statuses 4 to 9 (gotcha 27) are done or closing. A participant Report hides them from
+the normal table and can hold their payment while User Interviews investigates
+([fraud deterrence policies](https://help.usertesting.com/hc/en-us/articles/35736028162717-Review-our-fraud-deterrence-policies)),
+so it is an accusation, not a neutral review step, and a hidden person is not a released obligation.
+
 ---
 
 ## Scripts

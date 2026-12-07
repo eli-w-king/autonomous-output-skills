@@ -96,7 +96,7 @@ async function inProgress() {
 			gh: ok('signed in as mona-designer (active)'),
 			git: ok('git 2.49.0'),
 			node: ok('Node 22.12.0'),
-			npm: ok('npm 10.9.0, registry https://packagefeedproxy.microsoft.io/npm/'),
+			npm: ok('npm 10.9.0, registry https://packages.example.com/npm/'),
 			yarn: ok('Yarn 1.22.22'),
 			python: ok('Python 3.13.1 with Pillow 11.2.1'),
 			ffmpeg: missing('ffmpeg is not installed'),

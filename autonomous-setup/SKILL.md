@@ -303,12 +303,12 @@ Why: the tools every module uses.
   script, which they run in Terminal. Details: [machine](references/machine.md).
 - Install one tool at a time, re-run the check after each, and refresh PATH on Windows. Details and traps:
   [machine](references/machine.md).
-- Yarn 1 comes from `npm install -g yarn`, never Corepack. A global install ignores a project's `.npmrc`, and
-  public npm is blocked or unreliable on Microsoft-managed devices, so when the check's `npm.uses_feed` is false, ask,
-  then point npm at Microsoft's package feed first (no sign-in; managed Macs already have it):
-  `npm config set registry https://packagefeedproxy.microsoft.io/npm/`. Say what it changes when you ask: npm uses
-  the feed for all their projects from then on, and the feed holds brand-new package versions back for 7 days. On
-  Windows use `npm.cmd` for both.
+- Yarn 1 comes from `npm install -g yarn`, never Corepack. A global install ignores a project's `.npmrc`.
+  Keep the existing npm registry when it works. If public npm is blocked on a managed device, get the approved
+  registry from private setup notes or IT, ask, then use `npm config set registry "<approved-registry-url>"`.
+  Explain that this changes npm's registry for all their projects, and check the feed's package-availability policy.
+  Keep private registry URLs out of shared skills and examples. On Windows use `npm.cmd` for both commands.
+  See [machine](references/machine.md) for passing the registry to dev box setup.
 - Windows: when the check's `powershell.policy` is Restricted (the client default), `npm` and `yarn` typed in
   PowerShell fail with "running scripts is disabled on this system". Offer
   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, since the modules have them type `yarn` themselves.

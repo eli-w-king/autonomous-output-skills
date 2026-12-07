@@ -67,13 +67,13 @@ USER_TOOLS = [
     ('Gyan.FFmpeg', 'FFmpeg'),
     ('jqlang.jq', 'jq'),
 ]
-FEED = WS.get('npm_feed') or 'https://packagefeedproxy.microsoft.io/npm/'
+FEED = WS.get('npm_feed') or ''
 USER_SETUP = '; '.join([
     "$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + "
     "[Environment]::GetEnvironmentVariable('Path','User')",
     'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force',
     'git config --global core.longpaths true',
-    'npm.cmd config set registry %s' % FEED,
+    *(["npm.cmd config set registry '%s'" % FEED.replace("'", "''")] if FEED else []),
     'npm.cmd install -g yarn',
     "$py = Join-Path $env:LOCALAPPDATA 'Programs\\Python\\Python313\\python.exe'",
     "if (-not (Test-Path $py)) { $py = (Get-Command python -ErrorAction SilentlyContinue).Source }",
@@ -416,7 +416,7 @@ def tasks(only='all'):
               for pkg, label in SYSTEM_TOOLS]
     user = [{'name': TASK_NAMES['winget'], 'displayName': label, 'runAs': 'User', 'parameters': {'package': pkg}}
             for pkg, label in USER_TOOLS]
-    user.append({'name': TASK_NAMES['powershell'], 'displayName': 'Account setup (npm feed, Yarn, Pillow, git)',
+    user.append({'name': TASK_NAMES['powershell'], 'displayName': 'Account setup (npm, Yarn, Pillow, git)',
                  'runAs': 'User', 'parameters': {'command': USER_SETUP}})
     return system if only == 'system' else user if only == 'user' else system + user
 
@@ -439,7 +439,7 @@ def image_definition():
     for pkg, label in USER_TOOLS:
         lines += ['  - name: ~/winget', '    displayName: %s' % _yaml_str(label), '    parameters:',
                   '      package: %s' % pkg]
-    lines += ['  - name: ~/powershell', '    displayName: %s' % _yaml_str('Account setup (npm feed, Yarn, Pillow, git)'),
+    lines += ['  - name: ~/powershell', '    displayName: %s' % _yaml_str('Account setup (npm, Yarn, Pillow, git)'),
               '    parameters:', '      command: %s' % _yaml_str(USER_SETUP)]
     return '\n'.join(lines) + '\n'
 
